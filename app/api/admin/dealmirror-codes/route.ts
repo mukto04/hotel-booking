@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -13,12 +13,13 @@ function makeCode(prefix = "DM1"): string {
 }
 
 /**
- * Admin-only endpoint: generates 100 Tier-1 ($39) DealMirror codes in the live DB
- * (idempotent) and downloads them as a CSV ready for DealMirror upload.
+ * Owner-only endpoint: requires BOTH Admin login AND the private AUTH_SECRET key
+ * so demo visitors logged into the demo admin account can NEVER access or download codes.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
+  const key = req.nextUrl.searchParams.get("key");
+  if (!session || session.role !== "ADMIN" || !process.env.AUTH_SECRET || key !== process.env.AUTH_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
