@@ -38,6 +38,9 @@ export default function Footer({ s, lang = "en" }: { s: SiteSettings; lang?: Lan
               <li><Link href="/contact">{t.contact}</Link></li>
               <li><Link href="/#faq">{t.faq}</Link></li>
               <li><Link href="/dashboard">{t.myBookings}</Link></li>
+              {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
+                <li><Link href="/redeem" className="text-brass font-semibold">Redeem DealMirror Code</Link></li>
+              )}
             </ul>
           </div>
           <div className="md:col-span-4">

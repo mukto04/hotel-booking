@@ -200,3 +200,19 @@ model Message {
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 }
+
+model RedemptionCode {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  tier            Int       @default(1)
+  planName        String    @default("DealMirror Tier 1 — Single Hotel License")
+  priceUsd        Int       @default(39)
+  isRedeemed      Boolean   @default(false)
+  redeemedAt      DateTime?
+  redeemedByName  String?
+  redeemedByEmail String?
+  source          String    @default("DealMirror")
+  createdAt       DateTime  @default(now())
+
+  @@index([code, isRedeemed])
+}
