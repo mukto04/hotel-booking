@@ -42,7 +42,10 @@ export async function startPayment(bookingId: string, gatewayId: string, amount:
   const def = getGatewayDef(gatewayId);
   if (!row || !row.isEnabled || !def) throw new Error("Payment method unavailable");
   if (!supportsCurrency(def, booking.currency)) throw new Error(`${def.name} does not support ${booking.currency}`);
-  const principal = round2(amount);
+  if (booking.status === "CANCELLED") throw new Error("This booking has been cancelled");
+  const remaining = round2(booking.total - booking.paidAmount);
+  if (remaining <= 0) throw new Error("This booking is already fully paid");
+  const principal = round2(Math.min(amount, remaining));
   if (principal <= 0) throw new Error("Nothing to pay");
   const fee = gatewayFee(principal, row.feePercent, row.feeFixed);
   const chargeAmount = round2(principal + fee);
@@ -143,13 +146,15 @@ export async function recordSuccess(trxId: string, gatewayRef?: string) {
   const b = trx.booking;
   const principalPaid = round2(Math.max(0, trx.amount - (trx.fee || 0)));
   const paid = round2(Math.min(b.total, b.paidAmount + principalPaid));
-  await db.$transaction([
-    db.transaction.update({ where: { id: trxId }, data: { status: "SUCCESS", gatewayRef: gatewayRef ?? trx.gatewayRef } }),
-    db.booking.update({
-      where: { id: b.id },
-      data: { paidAmount: paid, status: b.status === "PENDING" ? "CONFIRMED" : b.status },
-    }),
-  ]);
+  const claimed = await db.transaction.updateMany({
+    where: { id: trxId, status: "PENDING" },
+    data: { status: "SUCCESS", gatewayRef: gatewayRef ?? trx.gatewayRef },
+  });
+  if (claimed.count === 0) return;
+  await db.booking.update({
+    where: { id: b.id },
+    data: { paidAmount: paid, status: b.status === "PENDING" ? "CONFIRMED" : b.status },
+  });
   await sendBookingEmail(b.id, b.status === "PENDING" ? "confirmed" : "receipt", trx.amount);
 }
 

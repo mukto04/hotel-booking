@@ -75,7 +75,7 @@ export default function RedeemForm() {
   return (
     <form onSubmit={submit} className="mt-7 space-y-4">
       <label className="block">
-        <span className={label}>DealMirror Purchase Code</span>
+        <span className={label}>Purchase License Code</span>
         <div className="relative">
           <KeyRound size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-brass" />
           <input
@@ -108,7 +108,7 @@ export default function RedeemForm() {
             rel="noreferrer"
             className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-forest underline"
           >
-            <MessageCircle size={14} /> Contact DealMirror Support on WhatsApp
+            <MessageCircle size={14} /> Contact Support on WhatsApp
           </a>
         </div>
       )}
